@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Openseo — SEO Analyzer</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #0d0e11;
+        color: #e4e4e7;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+      .head { padding: 14px 14px 10px; border-bottom: 1px solid rgba(255,255,255,0.07); background: #101116; }
+      .brand { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; color: #e4e4e7; margin-bottom: 10px; }
+      .brand .tag { font-size: 10px; font-weight: 400; color: #a5b4fc; border: 1px solid rgba(165,180,252,0.3); border-radius: 20px; padding: 1px 8px; }
+      .urlrow { display: flex; gap: 8px; }
+      .urlrow input { flex: 1; min-width: 0; background: #111318; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 10px; color: #e4e4e7; font: inherit; font-size: 12px; }
+      .urlrow input:focus { outline: none; border-color: #5b82ff; }
+      button { background: rgba(255,255,255,0.06); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 12px; cursor: pointer; }
+      button:hover:not(:disabled) { background: rgba(255,255,255,0.12); }
+      button:disabled { opacity: 0.5; cursor: default; }
+      button.primary, #seoGo { background: #5b82ff; border-color: #5b82ff; color: #fff; font-weight: 600; }
+      .center { padding: 60px 20px; text-align: center; }
+      .bigicon { font-size: 40px; margin-bottom: 12px; }
+      .muted { color: #71717a; font-size: 12px; line-height: 1.7; }
+      .muted.small { font-size: 11px; }
+      .strong { color: #a5b4fc; }
+      .warn { margin-top: 16px; color: #fbbf24; font-size: 11px; }
+      .spin { width: 26px; height: 26px; margin: 0 auto 14px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #5b82ff; border-radius: 50%; animation: sp 0.9s linear infinite; }
+      @keyframes sp { to { transform: rotate(360deg); } }
+      .scorebar { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid rgba(255,255,255,0.07); background: #101116; }
+      .scorewrap { display: flex; align-items: center; gap: 12px; }
+      .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+      .tab { padding: 5px 10px; font-size: 11px; }
+      .tab.on { background: rgba(91,130,255,0.2); border-color: rgba(91,130,255,0.4); color: #b5c9ff; }
+      #seoBody { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+      .card { background: #12141a; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 12px 14px; }
+      .cardtitle { font-size: 12px; font-weight: 700; color: #d4d4d8; margin-bottom: 10px; }
+      .dial { width: 74px; height: 74px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .dial-in { width: 56px; height: 56px; border-radius: 50%; background: #101116; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+      .dial-sub { font-size: 9px; color: #71717a; }
+      .catrow { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+      .catlabel { width: 64px; color: #a1a1aa; font-size: 11px; }
+      .catbar { flex: 1; height: 7px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+      .catfill { height: 100%; border-radius: 4px; }
+      .catval { width: 26px; text-align: right; font-size: 11px; }
+      .statgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+      .stat { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; }
+      .statv { font-size: 13px; color: #a5b4fc; font-weight: 700; }
+      .statk { font-size: 10px; color: #71717a; margin-top: 2px; }
+      .chiprow { display: flex; gap: 6px; flex-wrap: wrap; }
+      .badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; background: rgba(255,255,255,0.06); color: #a1a1aa; }
+      .badge.red { background: rgba(248,113,113,0.15); color: #f87171; }
+      .badge.amber { background: rgba(251,191,36,0.12); color: #fbbf24; }
+      .badge.green { background: rgba(52,211,153,0.12); color: #34d399; }
+      .badge.blue { background: rgba(91,130,255,0.15); color: #b5c9ff; }
+      .badge.mono { font-family: inherit; }
+      .kv { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+      .kv:last-child { border-bottom: 0; }
+      .kv .k { color: #71717a; font-size: 11px; flex-shrink: 0; }
+      .kv .v { color: #d4d4d8; font-size: 11px; text-align: right; word-break: break-word; }
+      .issue { border-top: 1px solid rgba(255,255,255,0.05); padding: 8px 0; }
+      .issue:first-of-type { border-top: 0; }
+      .issuetop { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .issuet { color: #e4e4e7; font-size: 12px; font-weight: 600; }
+      .issuecat { margin-left: auto; font-size: 10px; color: #71717a; text-transform: uppercase; letter-spacing: 1px; }
+      .issued { color: #a1a1aa; font-size: 11px; margin-top: 3px; }
+      .issuefix { color: #34d399; font-size: 11px; margin-top: 3px; }
+      .prow { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+      .pdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+      .purl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d4d4d8; font-size: 11px; }
+      .btn { width: 100%; }
+      input, textarea, select { background: #111318; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 10px; color: #e4e4e7; font: inherit; font-size: 12px; }
+      input:focus, textarea:focus { outline: none; border-color: #5b82ff; }
+      .mdown h2 { font-size: 13px; color: #a5b4fc; margin: 12px 0 6px; }
+      .mdown h3 { font-size: 12px; color: #d4d4d8; margin: 10px 0 4px; }
+      .mdown ul { padding-left: 18px; margin: 6px 0; }
+      .mdown li { margin: 3px 0; color: #d4d4d8; }
+      .mdown p { margin: 6px 0; color: #d4d4d8; }
+      .mdown strong { color: #fbbf24; }
+      .mdown code { background: rgba(255,255,255,0.06); border-radius: 4px; padding: 1px 5px; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script src="dist/widget.js"></script>
+  </body>
+</html>

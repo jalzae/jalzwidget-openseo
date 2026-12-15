@@ -1,0 +1,22 @@
+{
+  "publisher": "local",
+  "name": "openseo",
+  "version": "0.1.0",
+  "description": "Openseo — JWork widget",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "scripts": {
+    "build": "bun run build.ts"
+  },
+  "contributes": {
+    "jworkWidgets": [
+      {
+        "id": "openseo",
+        "title": "Openseo",
+        "entry": "widget.html",
+        "icon": "icon.svg"
+      }
+    ]
+  }
+}
